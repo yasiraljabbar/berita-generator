@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@layer utilities {
+  .scrollbar-hide {
+    /* IE and Edge */
+    -ms-overflow-style: none;
+    /* Firefox */
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Custom Driver.js Theme */
+.driver-popover {
+  border-radius: 20px !important;
+  padding: 20px 24px !important;
+  box-shadow: 0 20px 40px -10px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05) !important;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif !important;
+  border: none !important;
+  min-width: 320px !important;
+}
+
+.driver-popover-title {
+  font-size: 1.125rem !important; /* 18px */
+  font-weight: 700 !important;
+  color: #0f172a !important; /* slate-900 */
+}
+
+.driver-popover-description {
+  font-size: 0.9375rem !important; /* 15px */
+  color: #64748b !important; /* slate-500 */
+  margin-top: 8px !important;
+  line-height: 1.6 !important;
+}
+
+.driver-popover-close-btn {
+  top: 14px !important;
+  right: 14px !important;
+  color: #cbd5e1 !important; /* slate-300 */
+  transition: all 0.2s !important;
+}
+
+.driver-popover-close-btn:hover {
+  color: #0f172a !important; /* slate-900 */
+  background-color: #f1f5f9 !important;
+  border-radius: 8px !important;
+}
+
+.driver-popover-footer {
+  margin-top: 24px !important;
+}
+
+.driver-popover-footer button {
+  border-radius: 12px !important;
+  padding: 8px 16px !important;
+  font-weight: 600 !important;
+  font-size: 0.875rem !important;
+  text-shadow: none !important;
+  border: none !important;
+  transition: all 0.2s !important;
+  box-shadow: none !important;
+}
+
+.driver-popover-footer .driver-popover-btn-next,
+.driver-popover-footer .driver-popover-btn-done {
+  background-color: #0056FF !important; /* blue-600 approx */
+  color: white !important;
+}
+
+.driver-popover-footer .driver-popover-btn-next:hover,
+.driver-popover-footer .driver-popover-btn-done:hover {
+  background-color: #0046d1 !important;
+}
+
+.driver-popover-footer .driver-popover-btn-prev {
+  background-color: #f1f5f9 !important; /* slate-100 */
+  color: #475569 !important; /* slate-600 */
+  margin-right: 8px !important;
+}
+
+.driver-popover-footer .driver-popover-btn-prev:hover {
+  background-color: #e2e8f0 !important; /* slate-200 */
+}
+
+.driver-popover-progress-text {
+  font-size: 0.875rem !important;
+  color: #94a3b8 !important; /* slate-400 */
+  font-weight: 500 !important;
+}
+
+/* Pulsing highlight effect for the targeted element */
+@keyframes tour-element-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 86, 255, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 15px rgba(0, 86, 255, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 86, 255, 0);
+  }
+}
+
+.driver-active-element {
+  animation: tour-element-pulse 2s infinite !important;
+  border-radius: inherit;
+}
+
+html.dark {
+  filter: invert(1) hue-rotate(180deg);
+  background-color: #111;
+}
+
+html.dark img,
+html.dark video,
+html.dark .keep-colors {
+  filter: invert(1) hue-rotate(180deg);
+}

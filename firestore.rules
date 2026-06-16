@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(authorId) {
+      return isAuthenticated() && request.auth.uid == authorId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidNews(data) {
+      return data.keys().hasAll(['authorId', 'title', 'content', 'createdAt']) &&
+        data.authorId is string && data.authorId.size() > 0 &&
+        data.title is string && data.title.size() <= 500 &&
+        data.content is string && data.content.size() <= 100000 &&
+        data.createdAt == request.time &&
+        (data.keys().hasAny(['updatedAt']) ? data.updatedAt == request.time : true) &&
+        (data.keys().hasAny(['authorName']) ? data.authorName is string && data.authorName.size() <= 100 : true) &&
+        (data.keys().hasAny(['who']) ? data.who is string && data.who.size() <= 1000 : true) &&
+        (data.keys().hasAny(['what']) ? data.what is string && data.what.size() <= 1000 : true) &&
+        (data.keys().hasAny(['where']) ? data.where is string && data.where.size() <= 1000 : true) &&
+        (data.keys().hasAny(['when']) ? data.when is string && data.when.size() <= 1000 : true) &&
+        (data.keys().hasAny(['why']) ? data.why is string && data.why.size() <= 1000 : true) &&
+        (data.keys().hasAny(['how']) ? data.how is string && data.how.size() <= 5000 : true) &&
+        (data.keys().hasAny(['summary']) ? data.summary is string && data.summary.size() <= 5000 : true) &&
+        (data.keys().hasAny(['tags']) ? data.tags is list && data.tags.size() <= 20 : true) &&
+        (data.keys().hasAny(['scheduleDate']) ? data.scheduleDate is string && data.scheduleDate.size() <= 50 : true) &&
+        (data.keys().hasAny(['scheduleTime']) ? data.scheduleTime is string && data.scheduleTime.size() <= 50 : true) &&
+        (data.keys().hasAny(['viewsCount']) ? data.viewsCount is number : true) &&
+        (data.keys().hasAny(['publishStatus']) ? data.publishStatus in ['draft', 'scheduled', 'published'] : true);
+    }
+    
+    function isValidNewsUpdate(data) {
+        return data.authorId is string && data.authorId.size() > 0 &&
+        data.title is string && data.title.size() <= 500 &&
+        data.content is string && data.content.size() <= 100000 &&
+        data.updatedAt == request.time &&
+        (data.keys().hasAny(['authorName']) ? data.authorName is string && data.authorName.size() <= 100 : true) &&
+        (data.keys().hasAny(['who']) ? data.who is string && data.who.size() <= 1000 : true) &&
+        (data.keys().hasAny(['what']) ? data.what is string && data.what.size() <= 1000 : true) &&
+        (data.keys().hasAny(['where']) ? data.where is string && data.where.size() <= 1000 : true) &&
+        (data.keys().hasAny(['when']) ? data.when is string && data.when.size() <= 1000 : true) &&
+        (data.keys().hasAny(['why']) ? data.why is string && data.why.size() <= 1000 : true) &&
+        (data.keys().hasAny(['how']) ? data.how is string && data.how.size() <= 5000 : true) &&
+        (data.keys().hasAny(['summary']) ? data.summary is string && data.summary.size() <= 5000 : true) &&
+        (data.keys().hasAny(['tags']) ? data.tags is list && data.tags.size() <= 20 : true) &&
+        (data.keys().hasAny(['scheduleDate']) ? data.scheduleDate is string && data.scheduleDate.size() <= 50 : true) &&
+        (data.keys().hasAny(['scheduleTime']) ? data.scheduleTime is string && data.scheduleTime.size() <= 50 : true) &&
+        (data.keys().hasAny(['viewsCount']) ? data.viewsCount is number : true) &&
+        (data.keys().hasAny(['publishStatus']) ? data.publishStatus in ['draft', 'scheduled', 'published'] : true);
+    }
+
+    match /news/{newsId} {
+      allow read: if isAuthenticated() && (
+        resource.data.authorId == request.auth.uid || 
+        resource.data.get('publishStatus', 'draft') == 'published'
+      );
+      allow create: if isAuthenticated() && isValidId(newsId) && isOwner(incoming().authorId) && isValidNews(incoming());
+      allow update: if isValidId(newsId) && (
+        (isAuthenticated() && isOwner(existing().authorId) && isValidNewsUpdate(incoming()) && incoming().authorId == existing().authorId && incoming().createdAt == existing().createdAt) ||
+        (existing().get('publishStatus', 'draft') == 'published' && incoming().diff(existing()).affectedKeys().hasOnly(['viewsCount']) && incoming().viewsCount is number)
+      );
+      allow delete: if isAuthenticated() && isValidId(newsId) && (resource == null || isOwner(existing().authorId));
+    }
+  }
+}

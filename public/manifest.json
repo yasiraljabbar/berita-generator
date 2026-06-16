@@ -1,0 +1,20 @@
+{
+  "name": "Generator Berita",
+  "short_name": "GenBerita",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#E5E7EB",
+  "theme_color": "#0056FF",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
